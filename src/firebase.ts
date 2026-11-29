@@ -1,12 +1,13 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider } from 'firebase/auth';
 import { getFirestore, doc, getDocFromServer } from 'firebase/firestore';
-import firebaseConfig from '../firebase-applet-config.json';
+import { FIREBASE_CONFIG, FIREBASE_PROJECT_ID, FIRESTORE_DATABASE_ID } from './config';
+import { normalizeDisplayName } from './utils/security';
 
-const app = initializeApp(firebaseConfig);
+const app = initializeApp(FIREBASE_CONFIG);
 
-export const FIREBASE_PROJECT_ID = firebaseConfig.projectId;
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+export { FIREBASE_PROJECT_ID, normalizeDisplayName };
+export const db = getFirestore(app, FIRESTORE_DATABASE_ID);
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 
@@ -41,7 +42,7 @@ export function classifyFirebaseError(error: unknown): string {
   const lower = raw.toLowerCase();
 
   if (lower.includes('free daily read units per project')) {
-    return `Firestore daily free-tier read quota reached. Upgrade or inspect usage at: https://console.firebase.google.com/project/${firebaseConfig.projectId}/firestore/databases/${firebaseConfig.firestoreDatabaseId}/data?openUpgradeDialog=true`;
+    return `Firestore daily free-tier read quota reached. Upgrade or inspect usage at: https://console.firebase.google.com/project/${FIREBASE_PROJECT_ID}/firestore/databases/${FIRESTORE_DATABASE_ID}/data?openUpgradeDialog=true`;
   }
   if (lower.includes('quota exceeded') || lower.includes('resource-exhausted')) {
     return 'Firestore daily quota exceeded. Free-tier quota resets the next day.';
@@ -59,14 +60,9 @@ export function classifyFirebaseError(error: unknown): string {
     return 'Unable to reach Firestore right now. Please check your internet connection and retry.';
   }
   if (lower.includes('unauthorized-domain')) {
-    return `This domain (${typeof window !== 'undefined' ? window.location.hostname : 'current host'}) is not yet added in Firebase Console (project ${firebaseConfig.projectId}) → Authentication → Settings → Authorized domains.`;
+    return `This domain (${typeof window !== 'undefined' ? window.location.hostname : 'current host'}) is not yet added in Firebase Console (project ${FIREBASE_PROJECT_ID}) → Authentication → Settings → Authorized domains.`;
   }
   return 'A database error occurred. Please check your input or contact M R S directly.';
-}
-
-export function normalizeDisplayName(rawName: string | null | undefined, fallback = 'Verified User'): string {
-  const cleaned = (rawName || '').trim().slice(0, 80);
-  return cleaned.length >= 2 ? cleaned : fallback;
 }
 
 export function handleFirestoreError(

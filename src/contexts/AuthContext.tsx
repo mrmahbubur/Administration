@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { User, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
-import { auth, FIREBASE_PROJECT_ID, googleProvider } from '../firebase';
+import { auth, googleProvider } from '../firebase';
+import { ADMIN_EMAILS, FIREBASE_PROJECT_ID } from '../config';
 
 interface AuthContextValue {
   user: User | null;
@@ -14,8 +15,6 @@ interface AuthContextValue {
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
-
-const ADMIN_EMAILS = ['mr216873@gmail.com', 'mrshahinunofficial@gmail.com'];
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
@@ -40,7 +39,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch (error) {
       const message =
         error instanceof Error ? error.message : 'Unable to complete Google sign-in.';
-      if (message.includes('popup-closed-by-user')) {
+      if (message.includes('popup-closed-by-user') || message.includes('cancelled-popup-request')) {
         return null;
       }
       if (message.includes('unauthorized-domain')) {

@@ -3,6 +3,7 @@ import { X, MessageCircle, Send, CheckCircle2, ShieldCheck, Loader2, Mail } from
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { Service, Project } from '../types';
 import { classifyFirebaseError, db, handleFirestoreError, normalizeDisplayName, OperationType } from '../firebase';
+import { sanitizePlainText, VALIDATION_LIMITS } from '../utils/security';
 import { useAuth } from '../contexts/AuthContext';
 import { PROFILE_DATA } from '../data/blogData';
 
@@ -55,19 +56,24 @@ export const OrderModal: React.FC<OrderModalProps> = ({ item, type, onClose }) =
       return;
     }
 
-    const typedName = name.trim();
-    if (typedName.length > 0 && typedName.length < 2) {
+    const typedName = sanitizePlainText(name, VALIDATION_LIMITS.INQUIRY_NAME_MAX);
+    if (typedName.length > 0 && typedName.length < VALIDATION_LIMITS.INQUIRY_NAME_MIN) {
       setSubmitError('Please enter your name (at least 2 characters).');
       return;
     }
 
     const cleanName = normalizeDisplayName(typedName || user.displayName, 'Visitor');
-    const cleanContact = (contact || user.email || '').trim().slice(0, 120);
-    const cleanMessage = (details || `${isService ? 'Service inquiry' : 'Early interest'} for ${item.title}`)
-      .trim()
-      .slice(0, 2000);
+    const cleanContact = sanitizePlainText(contact || user.email || '', VALIDATION_LIMITS.INQUIRY_EMAIL_MAX);
+    if (cleanContact.length < VALIDATION_LIMITS.INQUIRY_EMAIL_MIN) {
+      setSubmitError('Please enter a valid email or WhatsApp contact (at least 3 characters).');
+      return;
+    }
+    const cleanMessage = sanitizePlainText(
+      details || `${isService ? 'Service inquiry' : 'Early interest'} for ${item.title}`,
+      VALIDATION_LIMITS.INQUIRY_MESSAGE_MAX
+    );
 
-    if (cleanMessage.length < 5) {
+    if (cleanMessage.length < VALIDATION_LIMITS.INQUIRY_MESSAGE_MIN) {
       setSubmitError('Please enter at least 5 characters of details.');
       return;
     }
@@ -78,7 +84,7 @@ export const OrderModal: React.FC<OrderModalProps> = ({ item, type, onClose }) =
         senderUid: user.uid,
         senderName: cleanName,
         senderEmail: cleanContact,
-        serviceCategory: item.title.slice(0, 100),
+        serviceCategory: sanitizePlainText(item.title, VALIDATION_LIMITS.INQUIRY_CATEGORY_MAX),
         urgency: isService ? 'Service Order' : 'Project Interest',
         message: cleanMessage,
         status: 'new',
@@ -201,7 +207,8 @@ export const OrderModal: React.FC<OrderModalProps> = ({ item, type, onClose }) =
                 <input
                   type="text"
                   required
-                  maxLength={120}
+                  minLength={VALIDATION_LIMITS.INQUIRY_EMAIL_MIN}
+                  maxLength={VALIDATION_LIMITS.INQUIRY_EMAIL_MAX}
                   placeholder="you@example.com or phone number"
                   value={contact}
                   onChange={(e) => {

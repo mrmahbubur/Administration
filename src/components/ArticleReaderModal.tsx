@@ -29,6 +29,7 @@ import {
 import { Article, CommentItem } from '../types';
 import { BLOG_METADATA } from '../data/blogData';
 import { db, classifyFirebaseError, handleFirestoreError, normalizeDisplayName, OperationType } from '../firebase';
+import { sanitizePlainText, VALIDATION_LIMITS } from '../utils/security';
 import { useAuth } from '../contexts/AuthContext';
 import { ArticleInlinePartnerBanner } from './PartnerAdShowcase';
 
@@ -128,10 +129,9 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const handleShareWhatsApp = () => {
-    const text = `Check out this article on MRS ADMIN: "${article.title}"`;
-    window.open(`https://wa.me/8809611056361?text=${encodeURIComponent(text + ' ' + window.location.href)}`, '_blank');
-  };
+  const whatsappShareUrl = `https://wa.me/8809611056361?text=${encodeURIComponent(
+    `Check out this article on MRS ADMIN: "${article.title}" ${typeof window !== 'undefined' ? window.location.href : ''}`
+  )}`;
 
   const handleAddComment = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -140,8 +140,8 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
       setCommentError('Please sign in with Google to post a comment.');
       return;
     }
-    const cleanText = commentText.trim().slice(0, 800);
-    if (cleanText.length < 2) {
+    const cleanText = sanitizePlainText(commentText, VALIDATION_LIMITS.COMMENT_MAX);
+    if (cleanText.length < VALIDATION_LIMITS.COMMENT_MIN) {
       setCommentError('Please write at least 2 characters.');
       return;
     }
@@ -296,13 +296,16 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
             </button>
 
             {/* WhatsApp Share */}
-            <button
-              onClick={handleShareWhatsApp}
+            <a
+              href={whatsappShareUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Share on WhatsApp"
               className="p-2 rounded-lg text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-colors"
               title="Share on WhatsApp"
             >
               <MessageCircle className="w-4 h-4" />
-            </button>
+            </a>
 
             {/* Copy Link */}
             <button

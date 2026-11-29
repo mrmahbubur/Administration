@@ -16,6 +16,7 @@ import {
 import { addDoc, collection, onSnapshot, query, serverTimestamp, Timestamp, where } from 'firebase/firestore';
 import { BLOG_METADATA, PROFILE_DATA, FAQS } from '../data/blogData';
 import { classifyFirebaseError, db, handleFirestoreError, normalizeDisplayName, OperationType } from '../firebase';
+import { isValidEmail, sanitizePlainText, VALIDATION_LIMITS } from '../utils/security';
 import { useAuth } from '../contexts/AuthContext';
 import { InquiryItem } from '../types';
 
@@ -24,7 +25,7 @@ export const ContactSection: React.FC = () => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [serviceCategory, setServiceCategory] = useState('Remote IT Support & Troubleshooting');
-  const [urgency, setUrgency] = useState('Standard');
+  const [urgency, setUrgency] = useState('Flexible Timeline');
   const [message, setMessage] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -84,17 +85,21 @@ export const ContactSection: React.FC = () => {
       return;
     }
 
-    const typedName = name.trim();
-    if (typedName.length > 0 && typedName.length < 2) {
+    const typedName = sanitizePlainText(name, VALIDATION_LIMITS.INQUIRY_NAME_MAX);
+    if (typedName.length > 0 && typedName.length < VALIDATION_LIMITS.INQUIRY_NAME_MIN) {
       setSubmitError('Please enter your name (at least 2 characters).');
       return;
     }
 
     const cleanName = normalizeDisplayName(typedName || user.displayName, 'Visitor');
-    const cleanEmail = (email || user.email || '').trim().slice(0, 120);
-    const cleanMessage = message.trim().slice(0, 2000);
+    const cleanEmail = sanitizePlainText(email || user.email || '', VALIDATION_LIMITS.INQUIRY_EMAIL_MAX);
+    if (!isValidEmail(cleanEmail)) {
+      setSubmitError('Please enter a valid email address.');
+      return;
+    }
+    const cleanMessage = sanitizePlainText(message, VALIDATION_LIMITS.INQUIRY_MESSAGE_MAX);
 
-    if (cleanMessage.length < 5) {
+    if (cleanMessage.length < VALIDATION_LIMITS.INQUIRY_MESSAGE_MIN) {
       setSubmitError('Please enter at least 5 characters in your message.');
       return;
     }
@@ -105,8 +110,8 @@ export const ContactSection: React.FC = () => {
         senderUid: user.uid,
         senderName: cleanName,
         senderEmail: cleanEmail,
-        serviceCategory: serviceCategory.slice(0, 100),
-        urgency: urgency.slice(0, 60),
+        serviceCategory: sanitizePlainText(serviceCategory, VALIDATION_LIMITS.INQUIRY_CATEGORY_MAX),
+        urgency: sanitizePlainText(urgency, VALIDATION_LIMITS.INQUIRY_URGENCY_MAX),
         message: cleanMessage,
         status: 'new',
         createdAt: serverTimestamp(),

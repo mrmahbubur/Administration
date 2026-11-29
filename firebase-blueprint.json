@@ -136,6 +136,7 @@
         },
         "senderEmail": {
           "type": "string",
+          "minLength": 3,
           "maxLength": 120,
           "description": "Email or contact handle"
         },

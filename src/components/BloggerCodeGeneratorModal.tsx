@@ -129,7 +129,7 @@ a, button {
           <div className="space-y-1.5 text-xs text-neutral-600 dark:text-neutral-400">
             <h4 className="font-bold text-neutral-900 dark:text-white">How to apply in Blogger:</h4>
             <ol className="list-decimal ml-5 space-y-1">
-              <li>Open your <strong>Blogger Dashboard</strong> (<a href="https://blogger.com" target="_blank" rel="noreferrer" className="text-amber-600 underline">blogger.com</a>).</li>
+              <li>Open your <strong>Blogger Dashboard</strong> (<a href="https://blogger.com" target="_blank" rel="noopener noreferrer" className="text-amber-600 underline">blogger.com</a>).</li>
               <li>Go to <strong>Theme</strong> &gt; Click the arrow next to Customize &gt; <strong>Edit HTML</strong>.</li>
               <li>Search for <code className="px-1 py-0.5 bg-neutral-100 dark:bg-neutral-800 rounded">&lt;/head&gt;</code> and paste this snippet right before it.</li>
               <li>Click <strong>Save</strong> (floppy disk icon in the top right). Your mobile site will instantly be responsive!</li>

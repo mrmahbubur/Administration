@@ -11,6 +11,7 @@ import {
 } from 'firebase/firestore';
 import { X, Inbox, CheckCircle2, Archive, Trash2, Loader2, Mail, AlertCircle } from 'lucide-react';
 import { classifyFirebaseError, db, handleFirestoreError, OperationType } from '../firebase';
+import { isValidEmail } from '../utils/security';
 import { useAuth } from '../contexts/AuthContext';
 import { InquiryItem } from '../types';
 
@@ -189,9 +190,9 @@ export const OwnerInboxModal: React.FC<OwnerInboxModalProps> = ({ isOpen, onClos
                   </span>
 
                   <div className="flex items-center gap-3">
-                    {inq.senderEmail && inq.senderEmail.includes('@') && (
+                    {inq.senderEmail && isValidEmail(inq.senderEmail) && (
                       <a
-                        href={`mailto:${inq.senderEmail}?subject=${encodeURIComponent(`Re: ${inq.serviceCategory}`)}`}
+                        href={`mailto:${encodeURIComponent(inq.senderEmail)}?subject=${encodeURIComponent(`Re: ${inq.serviceCategory}`)}`}
                         className="inline-flex items-center gap-1 text-neutral-700 dark:text-neutral-300 hover:underline font-medium"
                       >
                         <Mail className="w-3.5 h-3.5" />

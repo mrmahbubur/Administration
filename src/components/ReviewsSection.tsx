@@ -25,6 +25,7 @@ import {
   X,
 } from 'lucide-react';
 import { classifyFirebaseError, db, handleFirestoreError, normalizeDisplayName, OperationType } from '../firebase';
+import { sanitizePlainText, VALIDATION_LIMITS } from '../utils/security';
 import { useAuth } from '../contexts/AuthContext';
 import { ReviewItem, ReviewServiceCategory } from '../types';
 
@@ -167,15 +168,15 @@ export const ReviewsSection: React.FC = () => {
     }
 
     const cleanName = normalizeDisplayName(user.displayName, 'Verified Client');
-    const cleanRole = roleOrCompany.trim().slice(0, 80);
-    const cleanTitle = title.trim().slice(0, 100);
-    const cleanComment = comment.trim().slice(0, 1000);
+    const cleanRole = sanitizePlainText(roleOrCompany, VALIDATION_LIMITS.ROLE_OR_COMPANY_MAX);
+    const cleanTitle = sanitizePlainText(title, VALIDATION_LIMITS.REVIEW_TITLE_MAX);
+    const cleanComment = sanitizePlainText(comment, VALIDATION_LIMITS.REVIEW_COMMENT_MAX);
 
-    if (cleanTitle.length < 3) {
+    if (cleanTitle.length < VALIDATION_LIMITS.REVIEW_TITLE_MIN) {
       setFormError('Please enter a review headline (at least 3 characters).');
       return;
     }
-    if (cleanComment.length < 10) {
+    if (cleanComment.length < VALIDATION_LIMITS.REVIEW_COMMENT_MIN) {
       setFormError('Please write at least 10 characters in your review.');
       return;
     }

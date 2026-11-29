@@ -17,6 +17,7 @@ import { SearchModal } from './components/SearchModal';
 import { SavedArticlesDrawer } from './components/SavedArticlesDrawer';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
+import { LegalModal, LegalTab } from './components/LegalModal';
 import {
   PartnerHeroSpotlight,
   PartnerFeedRail,
@@ -27,6 +28,7 @@ import {
 
 import { ARTICLES, SERVICES, BLOG_METADATA } from './data/blogData';
 import { Article, Service, Project } from './types';
+import { parseSavedArticleIds } from './utils/security';
 import { HeartHandshake, ExternalLink } from 'lucide-react';
 
 interface ErrorBoundaryState {
@@ -81,6 +83,7 @@ export default function App() {
     type: 'service'
   });
   const [bloggerModalOpen, setBloggerModalOpen] = useState(false);
+  const [legalTab, setLegalTab] = useState<LegalTab | null>(null);
   const [isDark, setIsDark] = useState(false);
   const [shareToast, setShareToast] = useState<string | null>(null);
 
@@ -94,8 +97,9 @@ export default function App() {
       }
 
       const storedSaved = localStorage.getItem('mrs_saved_articles');
-      if (storedSaved) {
-        setSavedIds(JSON.parse(storedSaved));
+      const parsedIds = parseSavedArticleIds(storedSaved);
+      if (parsedIds.length > 0) {
+        setSavedIds(parsedIds);
       }
     } catch {
       // Ignore
@@ -397,6 +401,7 @@ export default function App() {
         }}
         onSelectTab={handleSelectTab}
         onOpenCalendly={() => setCalendlyOpen(true)}
+        onOpenLegal={(tab) => setLegalTab(tab)}
       />
 
       {/* Full Article Reader Modal */}
@@ -450,6 +455,13 @@ export default function App() {
       <OwnerInboxModal
         isOpen={inboxOpen}
         onClose={() => setInboxOpen(false)}
+      />
+
+      {/* Privacy Policy & Terms Modal */}
+      <LegalModal
+        activeTab={legalTab}
+        onSelectTab={(tab) => setLegalTab(tab)}
+        onClose={() => setLegalTab(null)}
       />
 
       </div>

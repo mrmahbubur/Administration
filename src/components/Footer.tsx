@@ -3,13 +3,16 @@ import { ExternalLink, Mail, MessageCircle, Calendar, ArrowRight } from 'lucide-
 import { PROFILE_DATA } from '../data/blogData';
 import { FooterPartnerStrip } from './PartnerAdShowcase';
 
+import { LegalTab } from './LegalModal';
+
 interface FooterProps {
   onSelectCategory: (category: string) => void;
   onSelectTab: (tab: string) => void;
   onOpenCalendly: () => void;
+  onOpenLegal: (tab: LegalTab) => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({ onSelectTab, onOpenCalendly }) => {
+export const Footer: React.FC<FooterProps> = ({ onSelectTab, onOpenCalendly, onOpenLegal }) => {
   return (
     <footer className="bg-neutral-950 text-neutral-400 text-xs border-t border-neutral-800 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
@@ -216,10 +219,28 @@ export const Footer: React.FC<FooterProps> = ({ onSelectTab, onOpenCalendly }) =
 
         <FooterPartnerStrip />
 
-        {/* Bottom Copyright */}
+        {/* Bottom Copyright & Legal */}
         <div className="mt-8 pt-6 border-t border-neutral-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-neutral-500">
-          <div>
-            &copy; 2026 <strong>{PROFILE_DATA.displayName}</strong>. All rights reserved.
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
+            <span>
+              &copy; 2026 <strong>{PROFILE_DATA.displayName}</strong>. All rights reserved.
+            </span>
+            <span aria-hidden="true">·</span>
+            <button
+              type="button"
+              onClick={() => onOpenLegal('privacy')}
+              className="hover:text-white underline underline-offset-2 transition-colors"
+            >
+              Privacy Policy
+            </button>
+            <span aria-hidden="true">·</span>
+            <button
+              type="button"
+              onClick={() => onOpenLegal('terms')}
+              className="hover:text-white underline underline-offset-2 transition-colors"
+            >
+              Terms of Service
+            </button>
           </div>
           <div className="flex items-center gap-3">
             <span className="text-neutral-500">Phone: {PROFILE_DATA.phoneFormatted}</span>
