@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ExternalLink, Sparkles, ArrowUpRight } from 'lucide-react';
 import { AD_CREATIVES, AdCreative } from '../data/adCreatives';
+import { sanitizeUrl } from '../utils/security';
 
 interface AdUnitProps {
   ad: AdCreative;
@@ -88,7 +89,7 @@ export const AdUnit: React.FC<AdUnitProps> = ({
       <a
         target="_blank"
         rel="nofollow noopener noreferrer"
-        href={ad.href}
+        href={sanitizeUrl(ad.href) || '#'}
         aria-label={`${ad.network} — ${ad.label}`}
         className="flex-1 flex items-center justify-center p-2.5 bg-white dark:bg-neutral-100"
       >
@@ -262,7 +263,7 @@ export const FooterPartnerStrip: React.FC = () => {
               key={ad.id}
               target="_blank"
               rel="nofollow noopener noreferrer"
-              href={ad.href}
+              href={sanitizeUrl(ad.href) || '#'}
               aria-label={`${ad.network} ${ad.width}x${ad.height}`}
               className="px-3 py-2 rounded-lg bg-white border border-neutral-700 hover:border-amber-400 transition-colors"
             >

@@ -2,6 +2,7 @@ import React from 'react';
 import { Layers, ExternalLink, ArrowRight, Check, MapPin, Bell, Shield, Sparkles, HeartHandshake } from 'lucide-react';
 import { PROJECTS } from '../data/blogData';
 import { Project } from '../types';
+import { sanitizeUrl } from '../utils/security';
 
 interface ProjectsSectionProps {
   onJoinWaitlist: (project: Project) => void;
@@ -112,9 +113,9 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ onJoinWaitlist
                 </div>
 
                 <div className="mt-6 pt-4 border-t border-neutral-100 dark:border-neutral-800">
-                  {project.externalUrl ? (
+                  {sanitizeUrl(project.externalUrl) ? (
                     <a
-                      href={project.externalUrl}
+                      href={sanitizeUrl(project.externalUrl) || '#'}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 rounded-lg border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-800 dark:text-neutral-200 text-xs font-semibold transition-colors"

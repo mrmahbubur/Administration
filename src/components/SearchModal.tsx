@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Search, X, Clock, ArrowRight, Tag } from 'lucide-react';
 import { Article } from '../types';
 import { PartnerCompactBanner } from './PartnerAdShowcase';
+import { sanitizeSearchQuery } from '../utils/security';
 
 interface SearchModalProps {
   isOpen: boolean;
@@ -64,9 +65,10 @@ export const SearchModal: React.FC<SearchModalProps> = ({
           <input
             ref={inputRef}
             type="text"
+            maxLength={120}
             placeholder="Search articles, guides, student tricks, or services..."
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => setQuery(sanitizeSearchQuery(e.target.value))}
             className="w-full bg-transparent text-sm sm:text-base text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:outline-none"
           />
           {query && (

@@ -55,6 +55,16 @@ export function isSafeExternalUrl(rawUrl: string): boolean {
   }
 }
 
+export function sanitizeUrl(rawUrl: string | undefined): string | null {
+  if (!rawUrl) return null;
+  const trimmed = rawUrl.trim();
+  return isSafeExternalUrl(trimmed) ? trimmed : null;
+}
+
+export function sanitizeSearchQuery(input: string, maxLength = 120): string {
+  return input.replace(CONTROL_CHARS_REGEX, '').slice(0, maxLength);
+}
+
 export function parseSavedArticleIds(rawJson: string | null): string[] {
   if (!rawJson) return [];
   try {
