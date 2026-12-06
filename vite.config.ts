@@ -12,6 +12,41 @@ export default defineConfig(() => {
         '@': path.resolve(import.meta.dirname, '.'),
       },
     },
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              {
+                name: 'firebase-firestore',
+                priority: 30,
+                test: /node_modules[\\/](@firebase[\\/]firestore|firebase[\\/]firestore)/,
+              },
+              {
+                name: 'firebase-auth',
+                priority: 25,
+                test: /node_modules[\\/](@firebase[\\/]auth|firebase[\\/]auth)/,
+              },
+              {
+                name: 'firebase-core',
+                priority: 20,
+                test: /node_modules[\\/](firebase|@firebase)/,
+              },
+              {
+                name: 'react-vendor',
+                priority: 15,
+                test: /node_modules[\\/](react|react-dom|scheduler)/,
+              },
+              {
+                name: 'icons',
+                priority: 10,
+                test: /node_modules[\\/]lucide-react/,
+              },
+            ],
+          },
+        },
+      },
+    },
     server: {
       host: '0.0.0.0',
       port: 3000,

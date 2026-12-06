@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { ExternalLink, Sparkles, ArrowUpRight } from 'lucide-react';
 import { AD_CREATIVES, AdCreative } from '../data/adCreatives';
+import { AFFILIATE_DISCLOSURE } from '../data/siteContent';
+import { buildRelativeHref, parseRoute } from '../utils/routes';
 import { sanitizeUrl } from '../utils/security';
 
 interface AdUnitProps {
@@ -17,7 +19,9 @@ const PartnerBannerImage: React.FC<{
   className?: string;
   eager?: boolean;
 }> = ({ ad, className = '', eager = false }) => {
-  const sources = [ad.imgSrc, ad.cdnSrc, ad.localSrc];
+  const depth = typeof window !== 'undefined' ? parseRoute(window.location.pathname).depth : 0;
+  const depthLocalSrc = buildRelativeHref(depth, ad.localSrc.replace(/^\.\//, '/'));
+  const sources = [ad.imgSrc, ad.cdnSrc, depthLocalSrc];
   const [sourceIdx, setSourceIdx] = useState(0);
   const [allFailed, setAllFailed] = useState(false);
 
@@ -40,7 +44,7 @@ const PartnerBannerImage: React.FC<{
       src={sources[sourceIdx]}
       width={ad.width}
       height={ad.height}
-      alt={ad.alt}
+      alt={`${ad.network} — ${ad.label} partner banner`}
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"
       onError={() => {
@@ -76,10 +80,10 @@ export const AdUnit: React.FC<AdUnitProps> = ({
           className={`px-3 py-1.5 flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-wider border-b shrink-0 ${
             darkSurface
               ? 'border-neutral-800 text-neutral-400'
-              : 'border-neutral-100 dark:border-neutral-800/80 text-neutral-500 dark:text-neutral-400'
+              : 'border-neutral-100 dark:border-neutral-800/80 text-neutral-600 dark:text-neutral-400'
           }`}
         >
-          <span className="truncate">Partner · {ad.network}</span>
+          <span className="truncate">Sponsored · {ad.network}</span>
           <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-400 shrink-0">
             <span>{ad.label}</span>
             <ExternalLink className="w-2.5 h-2.5" />
@@ -88,9 +92,9 @@ export const AdUnit: React.FC<AdUnitProps> = ({
       )}
       <a
         target="_blank"
-        rel="nofollow noopener noreferrer"
+        rel="sponsored noopener noreferrer"
         href={sanitizeUrl(ad.href) || '#'}
-        aria-label={`${ad.network} — ${ad.label}`}
+        aria-label={`Sponsored partner offer: ${ad.network} — ${ad.label}`}
         className="flex-1 flex items-center justify-center p-2.5 bg-white dark:bg-neutral-100"
       >
         <PartnerBannerImage
@@ -110,6 +114,10 @@ export const PartnerHeroSpotlight: React.FC = () => {
       className="py-6 sm:py-8 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50/80 dark:bg-neutral-950/80 transition-colors"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+        <p className="text-[11px] text-neutral-600 dark:text-neutral-400">
+          {AFFILIATE_DISCLOSURE.shortNotice}
+        </p>
+
         <AdUnit
           ad={AD_CREATIVES.alibaba_1200x628_20off}
           maxImgHeightClass="max-h-[380px] w-auto"
@@ -117,8 +125,8 @@ export const PartnerHeroSpotlight: React.FC = () => {
         />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
-          <AdUnit ad={AD_CREATIVES.aliexpress_468x90_logo} className="h-full" eager />
-          <AdUnit ad={AD_CREATIVES.aliexpress_320x100_super} className="h-full" eager />
+          <AdUnit ad={AD_CREATIVES.aliexpress_468x90_logo} className="h-full" />
+          <AdUnit ad={AD_CREATIVES.aliexpress_320x100_super} className="h-full" />
         </div>
       </div>
     </section>
@@ -128,6 +136,9 @@ export const PartnerHeroSpotlight: React.FC = () => {
 export const PartnerFeedRail: React.FC = () => {
   return (
     <aside aria-label="Partner Offers Sidebar" className="space-y-5">
+      <p className="text-[11px] text-neutral-600 dark:text-neutral-400">
+        Sponsored affiliate links — commission may apply at zero extra cost.
+      </p>
       <AdUnit ad={AD_CREATIVES.alibaba_300x250_freeship} />
       <AdUnit ad={AD_CREATIVES.aliexpress_300x250_bf} />
       <div className="grid grid-cols-2 gap-3 items-stretch">
@@ -171,7 +182,7 @@ export const PartnerDealsShowcaseSection: React.FC = () => {
             Global Marketplace &amp; Seasonal Deals
           </h2>
           <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-300">
-            Curated partner offers from Alibaba and AliExpress for e-commerce entrepreneurs, sourcers, and smart shoppers.
+            Curated affiliate partner offers from Alibaba WW and AliExpress WW for e-commerce sourcers and smart shoppers. {AFFILIATE_DISCLOSURE.shortNotice}
           </p>
         </div>
 
@@ -184,7 +195,7 @@ export const PartnerDealsShowcaseSection: React.FC = () => {
 
         {/* Skyscraper Vertical Banners Row */}
         <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4 sm:p-6">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-4">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-neutral-600 dark:text-neutral-400 mb-4">
             Featured Vertical Deal Collections
           </div>
           <div className="flex flex-wrap items-stretch justify-center gap-4">
@@ -219,6 +230,9 @@ export const PartnerReviewsBand: React.FC = () => {
 export const ArticleInlinePartnerBanner: React.FC = () => {
   return (
     <div className="mt-8 space-y-4">
+      <p className="text-[11px] text-neutral-600 dark:text-neutral-400">
+        {AFFILIATE_DISCLOSURE.shortNotice}
+      </p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-stretch">
         <AdUnit ad={AD_CREATIVES.aliexpress_468x90_logo} className="h-full" />
         <AdUnit ad={AD_CREATIVES.aliexpress_320x100_super} className="h-full" />
@@ -250,11 +264,11 @@ export const FooterPartnerStrip: React.FC = () => {
     <div className="mt-10 pt-8 border-t border-neutral-800/80">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-400 block">
-            Official Affiliate Partners
+          <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-300 block">
+            Sponsored Affiliate Partners
           </span>
-          <span className="text-[11px] text-neutral-500">
-            Alibaba WW &amp; AliExpress WW verified partner links
+          <span className="text-[11px] text-neutral-400">
+            Alibaba WW &amp; AliExpress WW affiliate links (no extra cost to visitors)
           </span>
         </div>
         <div className="flex flex-wrap items-center gap-3">
@@ -262,9 +276,9 @@ export const FooterPartnerStrip: React.FC = () => {
             <a
               key={ad.id}
               target="_blank"
-              rel="nofollow noopener noreferrer"
+              rel="sponsored noopener noreferrer"
               href={sanitizeUrl(ad.href) || '#'}
-              aria-label={`${ad.network} ${ad.width}x${ad.height}`}
+              aria-label={`Sponsored partner: ${ad.network} ${ad.width}x${ad.height}`}
               className="px-3 py-2 rounded-lg bg-white border border-neutral-700 hover:border-amber-400 transition-colors"
             >
               <PartnerBannerImage

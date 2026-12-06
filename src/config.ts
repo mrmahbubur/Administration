@@ -9,8 +9,14 @@ export const ADMIN_EMAILS: readonly string[] = [
   'mrshahinunofficial@gmail.com',
 ];
 
+const rawSiteUrl =
+  (import.meta.env.VITE_SITE_URL as string | undefined) ||
+  'https://mrs-admin-multiverse.onrender.com';
+
 export const SITE_CONFIG = {
   appName: 'MRS ADMIN — M R S Multiverse',
-  siteUrl: (import.meta.env.VITE_SITE_URL as string | undefined) || 'https://mrxshahin.blogspot.com',
+  shortName: 'MRS ADMIN',
+  siteUrl: rawSiteUrl.replace(/\/+$/, ''),
+  socialImagePath: '/og-cover.png',
   allowedExternalProtocols: ['https:', 'http:'] as readonly string[],
 };

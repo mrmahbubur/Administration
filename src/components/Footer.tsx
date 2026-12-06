@@ -1,20 +1,29 @@
 import React from 'react';
 import { ExternalLink, Mail, MessageCircle, Calendar, ArrowRight } from 'lucide-react';
-import { PROFILE_DATA } from '../data/blogData';
+import {
+  CATEGORIES,
+  PROFILE_DATA,
+  SITE_LAST_UPDATED_DISPLAY,
+  VERIFIED_SOCIAL_PROFILES,
+} from '../data/siteContent';
+import { buildRelativeHref } from '../utils/routes';
 import { FooterPartnerStrip } from './PartnerAdShowcase';
-
 import { LegalTab } from './LegalModal';
 
 interface FooterProps {
+  routeDepth?: 0 | 1 | 2;
   onSelectCategory: (category: string) => void;
   onSelectTab: (tab: string) => void;
   onOpenCalendly: () => void;
   onOpenLegal: (tab: LegalTab) => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({ onSelectTab, onOpenCalendly, onOpenLegal }) => {
+export const Footer: React.FC<FooterProps> = ({
+  routeDepth = 0,
+  onOpenCalendly,
+}) => {
   return (
-    <footer className="bg-neutral-950 text-neutral-400 text-xs border-t border-neutral-800 transition-colors">
+    <footer className="bg-neutral-950 text-neutral-300 text-xs border-t border-neutral-800 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-10">
           {/* Brand Info & Author Card */}
@@ -33,8 +42,8 @@ export const Footer: React.FC<FooterProps> = ({ onSelectTab, onOpenCalendly, onO
               </div>
             </div>
 
-            <p className="text-neutral-400 text-xs leading-relaxed max-w-sm">
-              Certified IT support, virtual administrative operations, and web management. Authoring tech documentation and supporting clients since 2018.
+            <p className="text-neutral-300 text-xs leading-relaxed max-w-sm">
+              Certified IT support, virtual administrative operations, and web management. Authoring tech documentation and supporting clients since {PROFILE_DATA.experienceSince}.
             </p>
 
             <blockquote className="border-l border-neutral-700 pl-3 py-0.5 text-xs italic text-neutral-300 font-serif-content">
@@ -49,13 +58,14 @@ export const Footer: React.FC<FooterProps> = ({ onSelectTab, onOpenCalendly, onO
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-600 hover:text-white transition-colors text-xs font-medium"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600/20 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-600 hover:text-white transition-colors text-xs font-medium"
               >
                 <MessageCircle className="w-3.5 h-3.5" />
                 <span>WhatsApp ({PROFILE_DATA.phoneFormatted})</span>
               </a>
 
               <button
+                type="button"
                 onClick={onOpenCalendly}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/30 hover:bg-amber-500 hover:text-neutral-950 transition-colors text-xs font-medium"
               >
@@ -65,136 +75,77 @@ export const Footer: React.FC<FooterProps> = ({ onSelectTab, onOpenCalendly, onO
             </div>
           </div>
 
-          {/* Core Capabilities */}
+          {/* Portal Categories & Resources */}
           <div>
             <h4 className="text-white text-xs font-bold uppercase tracking-wider mb-3">
-              Portal &amp; Capabilities
-            </h4>
-            <ul className="space-y-2">
-              <li>
-                <button
-                  onClick={() => onSelectTab('about')}
-                  className="hover:text-white transition-colors text-left"
-                >
-                  Owner Profile &amp; About
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => onSelectTab('capabilities')}
-                  className="hover:text-white transition-colors text-left"
-                >
-                  Remote IT Support
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => onSelectTab('capabilities')}
-                  className="hover:text-white transition-colors text-left"
-                >
-                  Virtual Assistance &amp; Admin
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => onSelectTab('capabilities')}
-                  className="hover:text-white transition-colors text-left"
-                >
-                  Website &amp; CMS Management
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => onSelectTab('reviews')}
-                  className="hover:text-white transition-colors text-left text-amber-300"
-                >
-                  Verified Client Reviews
-                </button>
-              </li>
-            </ul>
-          </div>
-
-          {/* Verified External Profiles */}
-          <div>
-            <h4 className="text-white text-xs font-bold uppercase tracking-wider mb-3">
-              Verified Profiles
+              Guides &amp; Categories ({CATEGORIES.length})
             </h4>
             <ul className="space-y-2">
               <li>
                 <a
-                  href={PROFILE_DATA.gravatarUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-white transition-colors inline-flex items-center gap-1"
+                  href={buildRelativeHref(routeDepth, '/guides/')}
+                  className="hover:text-white transition-colors font-semibold text-amber-300"
                 >
-                  <span>Gravatar Profile</span>
-                  <ExternalLink className="w-3 h-3 text-neutral-500" />
+                  All Guides &amp; Resources
                 </a>
               </li>
               <li>
                 <a
-                  href={PROFILE_DATA.linkedinUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-white transition-colors inline-flex items-center gap-1"
+                  href={buildRelativeHref(routeDepth, '/guides/template/')}
+                  className="hover:text-white transition-colors"
                 >
-                  <span>LinkedIn Profile</span>
-                  <ExternalLink className="w-3 h-3 text-neutral-500" />
+                  Reusable Guide Template
                 </a>
               </li>
+              {CATEGORIES.map((cat) => (
+                <li key={cat.slug}>
+                  <a
+                    href={buildRelativeHref(routeDepth, `/categories/${cat.slug}/`)}
+                    className="hover:text-white transition-colors"
+                  >
+                    {cat.name}
+                  </a>
+                </li>
+              ))}
               <li>
                 <a
-                  href={PROFILE_DATA.twitterUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-white transition-colors inline-flex items-center gap-1"
+                  href={buildRelativeHref(routeDepth, '/services/')}
+                  className="hover:text-white transition-colors"
                 >
-                  <span>X ({PROFILE_DATA.twitterHandle})</span>
-                  <ExternalLink className="w-3 h-3 text-neutral-500" />
-                </a>
-              </li>
-              <li>
-                <a
-                  href={PROFILE_DATA.blueskyUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-white transition-colors inline-flex items-center gap-1"
-                >
-                  <span>Bluesky</span>
-                  <ExternalLink className="w-3 h-3 text-neutral-500" />
-                </a>
-              </li>
-              <li>
-                <a
-                  href={PROFILE_DATA.wordpressUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-white transition-colors inline-flex items-center gap-1"
-                >
-                  <span>WordPress Portal</span>
-                  <ExternalLink className="w-3 h-3 text-neutral-500" />
-                </a>
-              </li>
-              <li>
-                <a
-                  href={PROFILE_DATA.charityUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-white transition-colors inline-flex items-center gap-1 text-rose-400"
-                >
-                  <span>M R S Charity Foundation</span>
-                  <ExternalLink className="w-3 h-3 text-neutral-500" />
+                  Services Directory
                 </a>
               </li>
             </ul>
           </div>
 
-          {/* Direct Contact Channels (No Fake Newsletter) */}
+          {/* Verified External Profiles & Trust Pages */}
+          <div>
+            <h4 className="text-white text-xs font-bold uppercase tracking-wider mb-3">
+              Verified Profiles &amp; Trust
+            </h4>
+            <ul className="space-y-2">
+              {VERIFIED_SOCIAL_PROFILES.map((profile) => (
+                <li key={profile.label}>
+                  <a
+                    href={profile.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-white transition-colors inline-flex items-center gap-1"
+                  >
+                    <span>{profile.label}</span>
+                    <ExternalLink className="w-3 h-3 text-neutral-400" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Direct Contact Channels */}
           <div className="space-y-3">
             <h4 className="text-white text-xs font-bold uppercase tracking-wider mb-2">
               Direct Contact
             </h4>
-            <p className="text-neutral-400 text-xs leading-relaxed">
+            <p className="text-neutral-300 text-xs leading-relaxed">
               Reach M R S directly for services, IT support, custom Blogspot themes, or inquiries.
             </p>
             <div className="space-y-2">
@@ -205,47 +156,65 @@ export const Footer: React.FC<FooterProps> = ({ onSelectTab, onOpenCalendly, onO
                 <Mail className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                 <span className="truncate">{PROFILE_DATA.email}</span>
               </a>
-              <button
-                type="button"
-                onClick={() => onSelectTab('contact')}
+              <a
+                href={buildRelativeHref(routeDepth, '/contact/')}
                 className="w-full py-2 px-3 rounded-lg bg-white hover:bg-neutral-200 text-neutral-950 font-semibold text-xs transition-colors flex items-center justify-center gap-1.5"
               >
-                <span>Open Contact Section</span>
+                <span>Open Contact Page</span>
                 <ArrowRight className="w-3.5 h-3.5" />
-              </button>
+              </a>
             </div>
           </div>
         </div>
 
         <FooterPartnerStrip />
 
-        {/* Bottom Copyright & Legal */}
-        <div className="mt-8 pt-6 border-t border-neutral-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-neutral-500">
+        {/* Bottom Copyright & Trust Page Links */}
+        <div className="mt-8 pt-6 border-t border-neutral-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-neutral-400">
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
             <span>
-              &copy; 2026 <strong>{PROFILE_DATA.displayName}</strong>. All rights reserved.
+              &copy; 2026 <strong>{PROFILE_DATA.displayName}</strong>.
             </span>
             <span aria-hidden="true">·</span>
-            <button
-              type="button"
-              onClick={() => onOpenLegal('privacy')}
+            <a
+              href={buildRelativeHref(routeDepth, '/about/')}
+              className="hover:text-white underline underline-offset-2 transition-colors"
+            >
+              About
+            </a>
+            <span aria-hidden="true">·</span>
+            <a
+              href={buildRelativeHref(routeDepth, '/contact/')}
+              className="hover:text-white underline underline-offset-2 transition-colors"
+            >
+              Contact
+            </a>
+            <span aria-hidden="true">·</span>
+            <a
+              href={buildRelativeHref(routeDepth, '/privacy/')}
               className="hover:text-white underline underline-offset-2 transition-colors"
             >
               Privacy Policy
-            </button>
+            </a>
             <span aria-hidden="true">·</span>
-            <button
-              type="button"
-              onClick={() => onOpenLegal('terms')}
+            <a
+              href={buildRelativeHref(routeDepth, '/terms/')}
               className="hover:text-white underline underline-offset-2 transition-colors"
             >
               Terms of Service
-            </button>
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="text-neutral-500">Phone: {PROFILE_DATA.phoneFormatted}</span>
+            </a>
             <span aria-hidden="true">·</span>
-            <span className="text-neutral-500">{PROFILE_DATA.email}</span>
+            <a
+              href={buildRelativeHref(routeDepth, '/disclosure/')}
+              className="hover:text-white underline underline-offset-2 transition-colors"
+            >
+              Affiliate Disclosure
+            </a>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <span>Updated: {SITE_LAST_UPDATED_DISPLAY}</span>
+            <span aria-hidden="true">·</span>
+            <span>{PROFILE_DATA.email}</span>
           </div>
         </div>
       </div>

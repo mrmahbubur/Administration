@@ -136,7 +136,10 @@ export const StudentEarningCalculator: React.FC = () => {
             {/* Hours Slider */}
             <div>
               <div className="flex items-center justify-between mb-2">
-                <label className="text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+                <label
+                  htmlFor="student-hours-range"
+                  className="text-xs font-bold uppercase tracking-wider text-neutral-600 dark:text-neutral-400"
+                >
                   2. Study-Safe Spare Hours / Week
                 </label>
                 <span className="text-sm font-bold text-neutral-900 dark:text-white flex items-center gap-1">
@@ -145,6 +148,8 @@ export const StudentEarningCalculator: React.FC = () => {
                 </span>
               </div>
               <input
+                id="student-hours-range"
+                aria-label="Study-safe spare hours per week"
                 type="range"
                 min="4"
                 max="25"
@@ -153,7 +158,7 @@ export const StudentEarningCalculator: React.FC = () => {
                 onChange={(e) => setHoursPerWeek(Number(e.target.value))}
                 className="w-full accent-amber-500 h-2 bg-neutral-200 dark:bg-neutral-800 rounded-lg cursor-pointer"
               />
-              <div className="flex justify-between text-[11px] text-neutral-400 mt-1">
+              <div className="flex justify-between text-[11px] text-neutral-600 dark:text-neutral-400 mt-1">
                 <span>4 hrs (Light)</span>
                 <span>12 hrs (Balanced)</span>
                 <span>25 hrs (Intensive)</span>

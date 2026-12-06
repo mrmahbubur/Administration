@@ -2,6 +2,7 @@ import React from 'react';
 import { Briefcase, Check, MessageCircle, ArrowRight, FileText, Layout, Wrench, Sparkles } from 'lucide-react';
 import { SERVICES } from '../data/blogData';
 import { Service } from '../types';
+import { buildRelativeHref } from '../utils/routes';
 
 interface ServicesSectionProps {
   onOpenOrderModal: (service: Service) => void;
@@ -10,7 +11,6 @@ interface ServicesSectionProps {
 
 export const ServicesSection: React.FC<ServicesSectionProps> = ({
   onOpenOrderModal,
-  onOpenCodeGenerator
 }) => {
   const getServiceIcon = (id: string) => {
     switch (id) {
@@ -34,7 +34,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
           <div className="max-w-2xl">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400 mb-2">
               <Briefcase className="w-4 h-4" />
-              <span>Specialized Services</span>
+              <span>Specialized Services ({SERVICES.length} Core Offerings)</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-bold text-neutral-900 dark:text-white tracking-tight">
               Special Services Available Now
@@ -43,6 +43,13 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
               Exclusive services to help you elevate your online presence and professional image — order easily and directly through WhatsApp.
             </p>
           </div>
+          <a
+            href={buildRelativeHref(0, '/services/')}
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 dark:text-amber-400 hover:underline shrink-0"
+          >
+            <span>Compare All {SERVICES.length} Services</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </a>
         </div>
 
         {/* Services Grid */}
@@ -50,6 +57,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
           {SERVICES.map((service) => {
             const Icon = getServiceIcon(service.id);
             const waUrl = `https://wa.me/8809611056361?text=${encodeURIComponent(service.whatsappPreset)}`;
+            const serviceHref = buildRelativeHref(0, `/services/${service.id}/`);
 
             return (
               <div
@@ -69,7 +77,9 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                   </div>
 
                   <h3 className="mt-4 text-xl font-bold text-neutral-900 dark:text-white">
-                    {service.title}
+                    <a href={serviceHref} className="hover:underline underline-offset-2">
+                      {service.title}
+                    </a>
                   </h3>
                   <p className="text-xs font-medium text-amber-700 dark:text-amber-400 mt-1">
                     {service.tagline}
@@ -90,14 +100,14 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                   </div>
 
                   {/* Pricing / Terms */}
-                  <div className="mt-6 pt-4 border-t border-neutral-200/80 dark:border-neutral-800 text-xs text-neutral-500 dark:text-neutral-400">
+                  <div className="mt-6 pt-4 border-t border-neutral-200/80 dark:border-neutral-800 text-xs text-neutral-600 dark:text-neutral-400">
                     <span className="font-semibold text-neutral-800 dark:text-neutral-200">Rate: </span>
                     <span>{service.pricingHint}</span>
                   </div>
                 </div>
 
                 {/* Card Action Controls */}
-                <div className="mt-8 flex items-center gap-3">
+                <div className="mt-8 flex flex-wrap items-center gap-3">
                   <a
                     href={waUrl}
                     target="_blank"
@@ -109,11 +119,19 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({
                   </a>
 
                   <button
+                    type="button"
                     onClick={() => onOpenOrderModal(service)}
                     className="px-4 py-2.5 rounded-lg border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-800 dark:text-neutral-200 text-xs font-semibold transition-colors"
                   >
                     Inquire Online
                   </button>
+
+                  <a
+                    href={serviceHref}
+                    className="px-3 py-2.5 rounded-lg text-xs font-semibold text-amber-700 dark:text-amber-400 hover:underline"
+                  >
+                    Full Specs →
+                  </a>
                 </div>
               </div>
             );

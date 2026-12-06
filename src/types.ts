@@ -1,30 +1,77 @@
+export type CategoryName =
+  | 'Business Hub'
+  | 'Money-Making'
+  | 'Student Earning'
+  | 'Tech & Tricks'
+  | 'Future Tech';
+
+export interface ComparisonRow {
+  option: string;
+  bestFor: string;
+  costOrRequirement: string;
+  keyConsideration: string;
+}
+
+export interface FaqItem {
+  q: string;
+  a: string;
+}
+
+export interface CategoryMeta {
+  name: CategoryName;
+  slug: string;
+  tagline: string;
+  seoTitle: string;
+  seoDescription: string;
+  directAnswer: string;
+  whoItIsFor: string[];
+  howToChoose: string[];
+  comparisonRows: ComparisonRow[];
+  faqs: FaqItem[];
+  updatedAt: string;
+}
+
 export interface Article {
   id: string;
   slug: string;
   title: string;
+  seoTitle: string;
   excerpt: string;
-  category: 'Business Hub' | 'Money-Making' | 'Student Earning' | 'Tech & Tricks' | 'Future Tech';
+  seoDescription: string;
+  directAnswer: string;
+  category: CategoryName;
+  categorySlug: string;
   publishedAt: string;
+  publishedIso: string;
+  updatedIso: string;
   readTime: string;
   featured?: boolean;
   author: {
     name: string;
     role: string;
   };
+  whoItIsFor: string;
   content: string;
   tags: string[];
+  faqs?: FaqItem[];
 }
 
 export interface Service {
   id: string;
   title: string;
+  seoTitle: string;
   tagline: string;
   description: string;
+  seoDescription: string;
+  directAnswer: string;
+  whoItIsFor: string[];
   highlights: string[];
   deliverables: string[];
   pricingHint: string;
   badge?: string;
   whatsappPreset: string;
+  updatedIso: string;
+  faqs: FaqItem[];
 }
 
 export interface Project {

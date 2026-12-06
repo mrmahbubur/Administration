@@ -319,10 +319,11 @@ export const ContactSection: React.FC = () => {
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
+                      <label htmlFor="contact-name" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
                         Your Full Name *
                       </label>
                       <input
+                        id="contact-name"
                         type="text"
                         required
                         minLength={2}
@@ -338,10 +339,11 @@ export const ContactSection: React.FC = () => {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
+                      <label htmlFor="contact-email" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
                         Your Email Address *
                       </label>
                       <input
+                        id="contact-email"
                         type="email"
                         required
                         maxLength={120}
@@ -358,10 +360,11 @@ export const ContactSection: React.FC = () => {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
+                      <label htmlFor="contact-service" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
                         Primary Service Area *
                       </label>
                       <select
+                        id="contact-service"
                         value={serviceCategory}
                         onChange={(e) => {
                           setServiceCategory(e.target.value);
@@ -381,10 +384,11 @@ export const ContactSection: React.FC = () => {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
+                      <label htmlFor="contact-urgency" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
                         Timeline / Urgency
                       </label>
                       <select
+                        id="contact-urgency"
                         value={urgency}
                         onChange={(e) => {
                           setUrgency(e.target.value);
@@ -401,10 +405,11 @@ export const ContactSection: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
+                    <label htmlFor="contact-message" className="block text-xs font-semibold text-neutral-700 dark:text-neutral-300 mb-1">
                       Task Description or Questions *
                     </label>
                     <textarea
+                      id="contact-message"
                       rows={4}
                       required
                       minLength={5}

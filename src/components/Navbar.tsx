@@ -24,9 +24,11 @@ import {
 } from 'lucide-react';
 import { BLOG_METADATA, PROFILE_DATA } from '../data/blogData';
 import { useAuth } from '../contexts/AuthContext';
+import { buildRelativeHref } from '../utils/routes';
 
 interface NavbarProps {
   currentTab: string;
+  routeDepth?: 0 | 1 | 2;
   onSelectTab: (tab: string) => void;
   onOpenSearch: () => void;
   savedCount: number;
@@ -40,28 +42,36 @@ interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = ({
   currentTab,
+  routeDepth = 0,
   onSelectTab,
   onOpenSearch,
   savedCount,
   onOpenSaved,
   isDark,
   onToggleDark,
-  onOpenConsultation,
   onOpenCalendly,
   onOpenOwnerInbox,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { user, isAdmin, authLoading, authError, clearAuthError, signInWithGoogle, logout } = useAuth();
 
-  const navItems = [
-    { id: 'articles', label: 'Articles', icon: BookOpen },
-    { id: 'about', label: 'Owner & About', icon: UserCheck },
-    { id: 'services', label: 'Services', icon: Briefcase },
-    { id: 'reviews', label: 'Reviews', icon: Star },
-    { id: 'student', label: 'Student Guide', icon: Compass },
-    { id: 'projects', label: 'Projects', icon: Layers },
-    { id: 'charity', label: 'Charity', icon: HeartHandshake },
-    { id: 'contact', label: 'Contact', icon: Send },
+  const homeHref = buildRelativeHref(routeDepth, '/');
+
+  const navItems: {
+    id: string;
+    label: string;
+    href: string;
+    icon: React.ComponentType<{ className?: string }>;
+    scrollOnlyOnHome?: boolean;
+  }[] = [
+    { id: 'articles', label: 'Home', href: homeHref, icon: BookOpen },
+    { id: 'guides', label: 'Guides', href: buildRelativeHref(routeDepth, '/guides/'), icon: Compass },
+    { id: 'about', label: 'About', href: buildRelativeHref(routeDepth, '/about/'), icon: UserCheck },
+    { id: 'services', label: 'Services', href: buildRelativeHref(routeDepth, '/services/'), icon: Briefcase },
+    { id: 'reviews', label: 'Reviews', href: `${homeHref}#reviews-section`, icon: Star, scrollOnlyOnHome: true },
+    { id: 'projects', label: 'Projects', href: `${homeHref}#projects-section`, icon: Layers, scrollOnlyOnHome: true },
+    { id: 'charity', label: 'Charity', href: `${homeHref}#charity-section`, icon: HeartHandshake, scrollOnlyOnHome: true },
+    { id: 'contact', label: 'Contact', href: buildRelativeHref(routeDepth, '/contact/'), icon: Send },
   ];
 
   const clearNavbarAuthError = () => {
@@ -96,11 +106,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                 Remote IT Support · Virtual Assistance · Student Guides &amp; Web Management
               </span>
             </div>
-            <a 
-              href={BLOG_METADATA.charityUrl} 
-              target="_blank" 
+            <a
+              href={BLOG_METADATA.charityUrl}
+              target="_blank"
               rel="noopener noreferrer"
-              className="hidden md:inline-flex items-center gap-1 text-neutral-400 hover:text-white transition-colors"
+              className="hidden md:inline-flex items-center gap-1 text-neutral-300 hover:text-white transition-colors"
             >
               <span>M R S Charity Foundation</span>
               <ExternalLink className="w-3 h-3" />
@@ -111,10 +121,10 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Main Navbar */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 sm:h-20">
-            {/* Brand Logo with Gravatar Avatar */}
+            {/* Brand Logo */}
             <div className="flex items-center gap-3">
-              <button 
-                onClick={() => handleNavClick('articles')}
+              <a
+                href={homeHref}
                 className="text-left group flex items-center gap-3 focus:outline-none"
               >
                 <div className="relative w-10 h-10 rounded-xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-950 font-extrabold text-base flex items-center justify-center border border-neutral-800 dark:border-neutral-200 shrink-0 transition-transform group-hover:scale-105">
@@ -125,36 +135,42 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <span className="font-bold text-lg sm:text-xl tracking-tight text-neutral-900 dark:text-white">
                       MRS ADMIN
                     </span>
-                    <span className="text-[10px] uppercase font-semibold tracking-wider text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/80 px-1.5 py-0.5 rounded">
+                    <span className="text-[10px] uppercase font-semibold tracking-wider text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/80 px-1.5 py-0.5 rounded">
                       MULTIVERSE
                     </span>
                   </div>
-                  <p className="text-[11px] text-neutral-500 dark:text-neutral-400 line-clamp-1 hidden sm:block">
+                  <p className="text-[11px] text-neutral-600 dark:text-neutral-400 line-clamp-1 hidden sm:block">
                     Online Business · Side Gigs · Tech Tricks
                   </p>
                 </div>
-              </button>
+              </a>
             </div>
 
             {/* Desktop Navigation Links */}
-            <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1">
+            <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-0.5 xl:gap-1">
               {navItems.map((item) => {
                 const isActive = currentTab === item.id;
                 return (
-                  <button
+                  <a
                     key={item.id}
-                    onClick={() => handleNavClick(item.id)}
+                    href={item.href}
+                    onClick={(e) => {
+                      if (item.scrollOnlyOnHome && routeDepth === 0) {
+                        e.preventDefault();
+                        handleNavClick(item.id);
+                      }
+                    }}
                     className={`px-2.5 py-2 text-xs xl:text-sm font-medium rounded-md transition-colors relative whitespace-nowrap ${
                       isActive
                         ? 'text-neutral-950 dark:text-white font-semibold'
-                        : 'text-neutral-600 hover:text-neutral-950 dark:text-neutral-300 dark:hover:text-white'
+                        : 'text-neutral-700 hover:text-neutral-950 dark:text-neutral-300 dark:hover:text-white'
                     }`}
                   >
                     {item.label}
                     {isActive && (
                       <span className="absolute bottom-0 left-2.5 right-2.5 h-0.5 bg-neutral-950 dark:bg-white rounded-full" />
                     )}
-                  </button>
+                  </a>
                 );
               })}
             </nav>
@@ -163,6 +179,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div className="flex items-center gap-2">
               {/* Calendly Booking Button */}
               <button
+                type="button"
                 onClick={() => {
                   clearNavbarAuthError();
                   onOpenCalendly();
@@ -176,6 +193,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
               {/* Search Trigger */}
               <button
+                type="button"
                 onClick={() => {
                   clearNavbarAuthError();
                   onOpenSearch();
@@ -189,6 +207,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
               {/* Saved Articles */}
               <button
+                type="button"
                 onClick={() => {
                   clearNavbarAuthError();
                   onOpenSaved();
@@ -207,6 +226,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
               {/* Theme Toggle */}
               <button
+                type="button"
                 onClick={onToggleDark}
                 aria-label="Toggle dark mode"
                 className="p-2 text-neutral-600 hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-white rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
@@ -218,6 +238,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               {/* Owner Inbox (Admin Only) */}
               {isAdmin && (
                 <button
+                  type="button"
                   onClick={() => {
                     clearNavbarAuthError();
                     onOpenOwnerInbox();
@@ -234,7 +255,9 @@ export const Navbar: React.FC<NavbarProps> = ({
               {!authLoading && (
                 user ? (
                   <button
+                    type="button"
                     onClick={logout}
+                    aria-label={`Signed in as ${user.displayName || user.email}. Click to sign out.`}
                     className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-800 dark:text-neutral-200 text-xs font-medium transition-colors"
                     title={`Signed in as ${user.displayName || user.email}. Click to sign out.`}
                   >
@@ -245,6 +268,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   </button>
                 ) : (
                   <button
+                    type="button"
                     onClick={signInWithGoogle}
                     className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-800 dark:text-neutral-200 text-xs font-semibold transition-colors"
                     title="Sign in with Google to leave reviews or comments"
@@ -269,6 +293,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
               {/* Mobile Hamburger Toggle */}
               <button
+                type="button"
                 onClick={() => {
                   if (mobileMenuOpen) {
                     closeMobileDrawer();
@@ -341,60 +366,71 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
 
               {/* Navigation Items */}
-              <div className="mt-6 flex flex-col gap-1">
+              <nav aria-label="Mobile Navigation" className="mt-6 flex flex-col gap-1">
                 {navItems.map((item) => {
                   const Icon = item.icon;
                   const isActive = currentTab === item.id;
                   return (
-                    <button
+                    <a
                       key={item.id}
-                      onClick={() => handleNavClick(item.id)}
+                      href={item.href}
+                      onClick={(e) => {
+                        if (item.scrollOnlyOnHome && routeDepth === 0) {
+                          e.preventDefault();
+                          handleNavClick(item.id);
+                        } else {
+                          closeMobileDrawer();
+                        }
+                      }}
                       className={`flex items-center gap-3 w-full px-3.5 py-3 rounded-lg text-left text-sm font-medium transition-colors ${
                         isActive
                           ? 'bg-neutral-100 dark:bg-neutral-800 text-neutral-950 dark:text-white font-semibold'
-                          : 'text-neutral-600 hover:bg-neutral-50 dark:text-neutral-300 dark:hover:bg-neutral-800/60'
+                          : 'text-neutral-700 hover:bg-neutral-50 dark:text-neutral-300 dark:hover:bg-neutral-800/60'
                       }`}
                     >
-                      <Icon className="w-4 h-4 text-neutral-400" />
+                      <Icon className="w-4 h-4 text-neutral-500 dark:text-neutral-400" />
                       <span>{item.label}</span>
-                    </button>
+                    </a>
                   );
                 })}
-              </div>
+              </nav>
 
               {/* Quick Actions */}
               <div className="mt-6 pt-6 border-t border-neutral-200 dark:border-neutral-800 flex flex-col gap-2">
                 <button
+                  type="button"
                   onClick={() => {
                     closeMobileDrawer();
                     onOpenCalendly();
                   }}
-                  className="flex items-center gap-3 w-full px-3.5 py-2.5 rounded-lg text-left text-sm text-neutral-600 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-800"
+                  className="flex items-center gap-3 w-full px-3.5 py-2.5 rounded-lg text-left text-sm text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-800"
                 >
                   <Calendar className="w-4 h-4 text-amber-500" />
                   <span>Book on Calendly</span>
                 </button>
 
                 <button
+                  type="button"
                   onClick={() => {
                     closeMobileDrawer();
                     onOpenSearch();
                   }}
-                  className="flex items-center gap-3 w-full px-3.5 py-2.5 rounded-lg text-left text-sm text-neutral-600 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-800"
+                  className="flex items-center gap-3 w-full px-3.5 py-2.5 rounded-lg text-left text-sm text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-800"
                 >
-                  <Search className="w-4 h-4 text-neutral-400" />
+                  <Search className="w-4 h-4 text-neutral-500 dark:text-neutral-400" />
                   <span>Search Articles &amp; Hubs</span>
                 </button>
 
                 <button
+                  type="button"
                   onClick={() => {
                     closeMobileDrawer();
                     onOpenSaved();
                   }}
-                  className="flex items-center justify-between w-full px-3.5 py-2.5 rounded-lg text-left text-sm text-neutral-600 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-800"
+                  className="flex items-center justify-between w-full px-3.5 py-2.5 rounded-lg text-left text-sm text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-800"
                 >
                   <span className="flex items-center gap-3">
-                    <Bookmark className="w-4 h-4 text-neutral-400" />
+                    <Bookmark className="w-4 h-4 text-neutral-500 dark:text-neutral-400" />
                     <span>Saved Reading List</span>
                   </span>
                   <span className="text-xs px-2 py-0.5 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">
@@ -404,6 +440,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
                 {isAdmin && (
                   <button
+                    type="button"
                     onClick={() => {
                       closeMobileDrawer();
                       onOpenOwnerInbox();
@@ -418,6 +455,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 {!authLoading && (
                   user ? (
                     <button
+                      type="button"
                       onClick={() => {
                         logout();
                         closeMobileDrawer();
@@ -425,12 +463,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                       className="flex items-center justify-between w-full px-3.5 py-2.5 rounded-lg text-left text-sm text-neutral-700 dark:text-neutral-200 hover:bg-neutral-50 dark:hover:bg-neutral-800"
                     >
                       <span className="flex items-center gap-3 truncate">
-                        <LogOut className="w-4 h-4 text-neutral-400 shrink-0" />
+                        <LogOut className="w-4 h-4 text-neutral-500 shrink-0" />
                         <span className="truncate">Sign Out ({user.displayName || 'Account'})</span>
                       </span>
                     </button>
                   ) : (
                     <button
+                      type="button"
                       onClick={() => {
                         signInWithGoogle();
                         closeMobileDrawer();
@@ -448,12 +487,12 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Author Card & Direct Action */}
             <div className="pt-6 border-t border-neutral-200 dark:border-neutral-800">
               <div className="mb-4">
-                <p className="text-xs text-neutral-400 uppercase tracking-wider font-semibold">Creator &amp; Manager</p>
+                <p className="text-xs text-neutral-500 dark:text-neutral-400 uppercase tracking-wider font-semibold">Creator &amp; Manager</p>
                 <p className="text-sm font-semibold text-neutral-900 dark:text-white mt-0.5">
                   {PROFILE_DATA.displayName}
                 </p>
-                <p className="text-xs text-neutral-500 dark:text-neutral-400">{PROFILE_DATA.phoneFormatted}</p>
-                <p className="text-xs text-neutral-500 dark:text-neutral-400 truncate">{PROFILE_DATA.email}</p>
+                <p className="text-xs text-neutral-600 dark:text-neutral-400">{PROFILE_DATA.phoneFormatted}</p>
+                <p className="text-xs text-neutral-600 dark:text-neutral-400 truncate">{PROFILE_DATA.email}</p>
               </div>
 
               <a
@@ -471,59 +510,59 @@ export const Navbar: React.FC<NavbarProps> = ({
       )}
 
       {/* Floating Bottom Navigation Bar for Mobile */}
-      <div className="fixed bottom-0 left-0 right-0 z-30 lg:hidden bg-white/95 dark:bg-neutral-900/95 backdrop-blur-md border-t border-neutral-200 dark:border-neutral-800 py-1.5 px-3">
+      <nav aria-label="Mobile Quick Bar" className="fixed bottom-0 left-0 right-0 z-30 lg:hidden bg-white/95 dark:bg-neutral-900/95 backdrop-blur-md border-t border-neutral-200 dark:border-neutral-800 py-1.5 px-3">
         <div className="grid grid-cols-5 gap-1 text-center">
-          <button
-            onClick={() => handleNavClick('articles')}
+          <a
+            href={homeHref}
             className={`flex flex-col items-center justify-center py-1 rounded-md text-[11px] ${
-              currentTab === 'articles' ? 'text-neutral-950 dark:text-white font-semibold' : 'text-neutral-500 dark:text-neutral-400'
+              currentTab === 'articles' ? 'text-neutral-950 dark:text-white font-semibold' : 'text-neutral-600 dark:text-neutral-400'
             }`}
           >
             <BookOpen className="w-4 h-4 mb-0.5" />
-            <span>Articles</span>
-          </button>
+            <span>Home</span>
+          </a>
 
-          <button
-            onClick={() => handleNavClick('about')}
+          <a
+            href={buildRelativeHref(routeDepth, '/guides/')}
             className={`flex flex-col items-center justify-center py-1 rounded-md text-[11px] ${
-              currentTab === 'about' ? 'text-neutral-950 dark:text-white font-semibold' : 'text-neutral-500 dark:text-neutral-400'
+              currentTab === 'guides' ? 'text-neutral-950 dark:text-white font-semibold' : 'text-neutral-600 dark:text-neutral-400'
             }`}
           >
-            <UserCheck className="w-4 h-4 mb-0.5" />
-            <span>Owner</span>
-          </button>
+            <Compass className="w-4 h-4 mb-0.5" />
+            <span>Guides</span>
+          </a>
 
-          <button
-            onClick={() => handleNavClick('services')}
+          <a
+            href={buildRelativeHref(routeDepth, '/services/')}
             className={`flex flex-col items-center justify-center py-1 rounded-md text-[11px] ${
-              currentTab === 'services' ? 'text-neutral-950 dark:text-white font-semibold' : 'text-neutral-500 dark:text-neutral-400'
+              currentTab === 'services' ? 'text-neutral-950 dark:text-white font-semibold' : 'text-neutral-600 dark:text-neutral-400'
             }`}
           >
             <Briefcase className="w-4 h-4 mb-0.5" />
             <span>Services</span>
-          </button>
+          </a>
 
-          <button
-            onClick={() => handleNavClick('reviews')}
+          <a
+            href={buildRelativeHref(routeDepth, '/about/')}
             className={`flex flex-col items-center justify-center py-1 rounded-md text-[11px] ${
-              currentTab === 'reviews' ? 'text-neutral-950 dark:text-white font-semibold' : 'text-neutral-500 dark:text-neutral-400'
+              currentTab === 'about' ? 'text-neutral-950 dark:text-white font-semibold' : 'text-neutral-600 dark:text-neutral-400'
             }`}
           >
-            <Star className="w-4 h-4 mb-0.5" />
-            <span>Reviews</span>
-          </button>
+            <UserCheck className="w-4 h-4 mb-0.5" />
+            <span>About</span>
+          </a>
 
-          <button
-            onClick={() => handleNavClick('contact')}
+          <a
+            href={buildRelativeHref(routeDepth, '/contact/')}
             className={`flex flex-col items-center justify-center py-1 rounded-md text-[11px] ${
-              currentTab === 'contact' ? 'text-neutral-950 dark:text-white font-semibold' : 'text-neutral-500 dark:text-neutral-400'
+              currentTab === 'contact' ? 'text-neutral-950 dark:text-white font-semibold' : 'text-neutral-600 dark:text-neutral-400'
             }`}
           >
             <Send className="w-4 h-4 mb-0.5" />
             <span>Contact</span>
-          </button>
+          </a>
         </div>
-      </div>
+      </nav>
     </>
   );
 };
